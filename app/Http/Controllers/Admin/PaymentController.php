@@ -30,7 +30,7 @@ class PaymentController extends Controller
         $data = $request->validate([
             'booking_id'     => 'required|exists:bookings,id',
             'amount'         => 'required|numeric|min:0',
-            'payment_method' => 'required|in:cash,transfer,qris',
+            'payment_method' => 'required|in:cash,transfer,qris,bank_transfer,credit_card,gopay,shopeepay,dana,ovo,indomaret,alfamart',
         ]);
 
         $payment = Payment::create([

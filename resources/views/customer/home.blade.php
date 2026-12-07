@@ -213,5 +213,120 @@
     </div>
   </section>
 
+  {{-- ── Testimoni / Reviews ── --}}
+  @php
+    $reviews = [
+      [
+        'name'   => 'Rizky Pratama',
+        'avatar' => 'R',
+        'rating' => 5,
+        'date'   => '2 minggu lalu',
+        'text'   => 'Hasilnya rapi banget, barbernya ngerti selera. Minta fade yang clean, langsung dapet. Udah langganan sini dari 6 bulan lalu dan gak pernah kecewa.',
+      ],
+      [
+        'name'   => 'Daffa Ardiansyah',
+        'avatar' => 'D',
+        'rating' => 5,
+        'date'   => '1 bulan lalu',
+        'text'   => 'Booking online-nya gampang banget, tinggal pilih barber, pilih jam, langsung konfirmasi. Dateng tinggal duduk. Tempatnya juga bersih dan nyaman.',
+      ],
+      [
+        'name'   => 'Farhan Nugroho',
+        'avatar' => 'F',
+        'rating' => 5,
+        'date'   => '1 bulan lalu',
+        'text'   => 'French crop-ku yang biasanya susah dijelasin ke barber lain, di sini langsung paham. Kualitas potongan konsisten tiap kunjungan.',
+      ],
+      [
+        'name'   => 'Bagas Setiawan',
+        'avatar' => 'B',
+        'rating' => 4,
+        'date'   => '2 bulan lalu',
+        'text'   => 'Harga worth it sama kualitasnya. Barbernya sabar dan detail, gak asal potong. Suasananya juga enak, ada musik yang pas.',
+      ],
+      [
+        'name'   => 'Ivan Maulana',
+        'avatar' => 'I',
+        'rating' => 5,
+        'date'   => '2 bulan lalu',
+        'text'   => 'Pertama kali coba WeBarber karena direkomendasiin temen, langsung jadi pelanggan tetap. Wolf cut-ku hasilnya persis kayak referensi yang aku kasih.',
+      ],
+      [
+        'name'   => 'Galang Prayoga',
+        'avatar' => 'G',
+        'rating' => 5,
+        'date'   => '3 bulan lalu',
+        'text'   => 'Sistem reservasinya profesional, gak perlu nunggu lama. Barbernya ramah dan komunikatif soal gaya yang cocok sama bentuk wajah.',
+      ],
+    ];
+  @endphp
+
+  <section class="mb-8 p-10 border border-[#d2d2d7] rounded-2xl bg-[#f5f5f7] max-sm:p-6">
+
+    {{-- Header section --}}
+    <div class="flex items-end justify-between mb-7 max-sm:flex-col max-sm:items-start max-sm:gap-3">
+      <div>
+        <p class="text-[0.68rem] font-bold tracking-[0.28em] uppercase text-[#b8a060] mb-1">Kata Mereka</p>
+        <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-extrabold tracking-[-0.6px] text-[#111111]">What Our Clients Say</h2>
+      </div>
+      {{-- Rating rata-rata --}}
+      <div class="flex items-center gap-2 pb-1">
+        <div class="flex gap-0.5">
+          @for($i = 0; $i < 5; $i++)
+            <svg class="w-4 h-4 text-[#b8a060]" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.957a1 1 0 00.95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.448a1 1 0 00-.364 1.118l1.286 3.957c.3.921-.755 1.688-1.54 1.118l-3.368-2.448a1 1 0 00-1.175 0l-3.368 2.448c-.784.57-1.838-.197-1.539-1.118l1.286-3.957a1 1 0 00-.364-1.118L2.063 9.384c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 00.95-.69L9.049 2.927z"/></svg>
+          @endfor
+        </div>
+        <span class="text-[0.82rem] font-bold text-[#111111]">4.9</span>
+        <span class="text-[0.78rem] text-[#aeaeb2]">/ 5.0 &middot; {{ count($reviews) }}+ ulasan</span>
+      </div>
+    </div>
+
+    {{-- Review cards --}}
+    <div class="grid grid-cols-3 gap-3 max-sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+      @foreach($reviews as $review)
+      <div class="flex flex-col gap-3 p-5 rounded-xl border border-[#d2d2d7] bg-white shadow-[0_1px_4px_rgba(0,0,0,0.04)] transition-shadow duration-200 hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)]">
+
+        {{-- Stars --}}
+        <div class="flex gap-0.5">
+          @for($i = 0; $i < 5; $i++)
+            <svg class="w-3.5 h-3.5 {{ $i < $review['rating'] ? 'text-[#b8a060]' : 'text-[#d2d2d7]' }}" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.957a1 1 0 00.95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.448a1 1 0 00-.364 1.118l1.286 3.957c.3.921-.755 1.688-1.54 1.118l-3.368-2.448a1 1 0 00-1.175 0l-3.368 2.448c-.784.57-1.838-.197-1.539-1.118l1.286-3.957a1 1 0 00-.364-1.118L2.063 9.384c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 00.95-.69L9.049 2.927z"/></svg>
+          @endfor
+        </div>
+
+        {{-- Teks review --}}
+        <p class="text-[0.82rem] text-[#444444] leading-relaxed flex-1">"{{ $review['text'] }}"</p>
+
+        {{-- Profil reviewer --}}
+        <div class="flex items-center gap-2.5 pt-2 border-t border-[#f0f0f0]">
+          <div class="w-8 h-8 rounded-full bg-[#111111] flex items-center justify-center text-[0.75rem] font-extrabold text-white shrink-0">
+            {{ $review['avatar'] }}
+          </div>
+          <div class="flex flex-col gap-0">
+            <span class="text-[0.8rem] font-bold text-[#111111] leading-tight">{{ $review['name'] }}</span>
+            <span class="text-[0.68rem] text-[#aeaeb2]">{{ $review['date'] }}</span>
+          </div>
+          {{-- Verified badge --}}
+          <div class="ml-auto flex items-center gap-1 text-[0.63rem] font-semibold text-[#b8a060] tracking-[0.04em]">
+            <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            Verified
+          </div>
+        </div>
+
+      </div>
+      @endforeach
+    </div>
+
+    {{-- CTA bawah --}}
+    <div class="mt-7 flex items-center justify-between max-sm:flex-col max-sm:gap-4">
+      <p class="text-[0.78rem] text-[#6e6e73]">Bergabung dengan ratusan pelanggan yang sudah merasakan layanan kami.</p>
+      <a href="{{ route('barbers') }}#reservation"
+        class="inline-flex items-center gap-2 rounded-full bg-[#111111] px-6 py-2.5 text-[0.8rem] font-semibold text-white tracking-[0.03em] no-underline transition-all duration-200 hover:bg-[#333] hover:shadow-[0_4px_16px_rgba(0,0,0,0.2)] shrink-0">
+        Book a Session
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+      </a>
+    </div>
+
+  </section>
+
 </main>
 @endsection
