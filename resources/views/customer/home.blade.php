@@ -31,7 +31,7 @@
       <span class="block w-11 h-0.5 mt-3.5 mx-auto bg-[#b8a060]"></span>
     </div>
 
-    {{-- Tambah model baru: cukup tambah 1 baris di array ini (file, nama, tag) --}}
+    {{-- Add new model: just append 1 row to this array (file, name, tag) --}}
     @php
       $models = [
         ['01-Long Bangs.jpeg',     'Long Bangs',  'Textured Fringe'],
@@ -141,7 +141,7 @@
     @endif
   </section>
 
-  {{-- ── Services — cards link ke booking ── --}}
+  {{-- ── Services — cards link to booking ── --}}
   <section class="mb-8 p-10 border border-[#d2d2d7] rounded-2xl bg-[#f5f5f7] shadow-[0_1px_4px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.05)] max-sm:p-6">
     <p class="block text-[0.68rem] font-bold tracking-[0.28em] uppercase text-[#aeaeb2] mb-1">What We Offer</p>
     <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-extrabold tracking-[-0.6px] text-[#111111] mb-5">Our Services</h2>
@@ -213,50 +213,50 @@
     </div>
   </section>
 
-  {{-- ── Testimoni / Reviews ── --}}
+  {{-- ── Reviews ── --}}
   @php
     $reviews = [
       [
         'name'   => 'Rizky Pratama',
         'avatar' => 'R',
         'rating' => 5,
-        'date'   => '2 minggu lalu',
-        'text'   => 'Hasilnya rapi banget, barbernya ngerti selera. Minta fade yang clean, langsung dapet. Udah langganan sini dari 6 bulan lalu dan gak pernah kecewa.',
+        'date'   => '2 weeks ago',
+        'text'   => 'The result is so clean — the barber really got what I wanted. Asked for a clean fade and nailed it. Been coming here for 6 months and never disappointed.',
       ],
       [
         'name'   => 'Daffa Ardiansyah',
         'avatar' => 'D',
         'rating' => 5,
-        'date'   => '1 bulan lalu',
-        'text'   => 'Booking online-nya gampang banget, tinggal pilih barber, pilih jam, langsung konfirmasi. Dateng tinggal duduk. Tempatnya juga bersih dan nyaman.',
+        'date'   => '1 month ago',
+        'text'   => 'Online booking is super easy — just pick your barber, pick a time, and you get instant confirmation. Show up and sit down. The place is clean and comfortable too.',
       ],
       [
         'name'   => 'Farhan Nugroho',
         'avatar' => 'F',
         'rating' => 5,
-        'date'   => '1 bulan lalu',
-        'text'   => 'French crop-ku yang biasanya susah dijelasin ke barber lain, di sini langsung paham. Kualitas potongan konsisten tiap kunjungan.',
+        'date'   => '1 month ago',
+        'text'   => 'My french crop is usually hard to explain to other barbers, but here they understood immediately. Consistent quality every single visit.',
       ],
       [
         'name'   => 'Bagas Setiawan',
         'avatar' => 'B',
         'rating' => 4,
-        'date'   => '2 bulan lalu',
-        'text'   => 'Harga worth it sama kualitasnya. Barbernya sabar dan detail, gak asal potong. Suasananya juga enak, ada musik yang pas.',
+        'date'   => '2 months ago',
+        'text'   => 'Price is totally worth the quality. The barber is patient and detail-oriented — no rushed cuts. The vibe is great too, good music playing.',
       ],
       [
         'name'   => 'Ivan Maulana',
         'avatar' => 'I',
         'rating' => 5,
-        'date'   => '2 bulan lalu',
-        'text'   => 'Pertama kali coba WeBarber karena direkomendasiin temen, langsung jadi pelanggan tetap. Wolf cut-ku hasilnya persis kayak referensi yang aku kasih.',
+        'date'   => '2 months ago',
+        'text'   => 'First tried WeBarber because a friend recommended it, instantly became a regular. My wolf cut turned out exactly like the reference photo I gave.',
       ],
       [
         'name'   => 'Galang Prayoga',
         'avatar' => 'G',
         'rating' => 5,
-        'date'   => '3 bulan lalu',
-        'text'   => 'Sistem reservasinya profesional, gak perlu nunggu lama. Barbernya ramah dan komunikatif soal gaya yang cocok sama bentuk wajah.',
+        'date'   => '3 months ago',
+        'text'   => 'Professional reservation system, no long wait. The barber is friendly and communicative about which style suits your face shape.',
       ],
     ];
   @endphp
@@ -266,10 +266,10 @@
     {{-- Header section --}}
     <div class="flex items-end justify-between mb-7 max-sm:flex-col max-sm:items-start max-sm:gap-3">
       <div>
-        <p class="text-[0.68rem] font-bold tracking-[0.28em] uppercase text-[#b8a060] mb-1">Kata Mereka</p>
+        <p class="text-[0.68rem] font-bold tracking-[0.28em] uppercase text-[#b8a060] mb-1">What They Say</p>
         <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-extrabold tracking-[-0.6px] text-[#111111]">What Our Clients Say</h2>
       </div>
-      {{-- Rating rata-rata --}}
+      {{-- Average rating --}}
       <div class="flex items-center gap-2 pb-1">
         <div class="flex gap-0.5">
           @for($i = 0; $i < 5; $i++)
@@ -277,7 +277,7 @@
           @endfor
         </div>
         <span class="text-[0.82rem] font-bold text-[#111111]">4.9</span>
-        <span class="text-[0.78rem] text-[#aeaeb2]">/ 5.0 &middot; {{ count($reviews) }}+ ulasan</span>
+        <span class="text-[0.78rem] text-[#aeaeb2]">/ 5.0 &middot; {{ count($reviews) }}+ reviews</span>
       </div>
     </div>
 
@@ -293,10 +293,10 @@
           @endfor
         </div>
 
-        {{-- Teks review --}}
+        {{-- Review text --}}
         <p class="text-[0.82rem] text-[#444444] leading-relaxed flex-1">"{{ $review['text'] }}"</p>
 
-        {{-- Profil reviewer --}}
+        {{-- Reviewer profile --}}
         <div class="flex items-center gap-2.5 pt-2 border-t border-[#f0f0f0]">
           <div class="w-8 h-8 rounded-full bg-[#111111] flex items-center justify-center text-[0.75rem] font-extrabold text-white shrink-0">
             {{ $review['avatar'] }}
@@ -316,9 +316,9 @@
       @endforeach
     </div>
 
-    {{-- CTA bawah --}}
+    {{-- Bottom CTA --}}
     <div class="mt-7 flex items-center justify-between max-sm:flex-col max-sm:gap-4">
-      <p class="text-[0.78rem] text-[#6e6e73]">Bergabung dengan ratusan pelanggan yang sudah merasakan layanan kami.</p>
+      <p class="text-[0.78rem] text-[#6e6e73]">Join hundreds of satisfied clients who trust us with their look.</p>
       <a href="{{ route('barbers') }}#reservation"
         class="inline-flex items-center gap-2 rounded-full bg-[#111111] px-6 py-2.5 text-[0.8rem] font-semibold text-white tracking-[0.03em] no-underline transition-all duration-200 hover:bg-[#333] hover:shadow-[0_4px_16px_rgba(0,0,0,0.2)] shrink-0">
         Book a Session

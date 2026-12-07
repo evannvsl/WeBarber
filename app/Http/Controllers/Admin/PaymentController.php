@@ -27,22 +27,39 @@ class PaymentController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'booking_id'     => 'required|exists:bookings,id',
-            'amount'         => 'required|numeric|min:0',
-            'payment_method' => 'required|in:cash,transfer,qris,bank_transfer,credit_card,gopay,shopeepay,dana,ovo,indomaret,alfamart',
+        $request->validate([
+            'booking_id' => 'required|exists:bookings,id',
+            'amount'     => 'required|numeric|min:0',
         ]);
 
-        $payment = Payment::create([
-            ...$data,
-            'payment_status' => 'paid',
-            'paid_at'        => now(),
-        ]);
+        $booking = Booking::findOrFail($request->booking_id);
 
-        // Update booking status to completed
-        $payment->booking->update(['status' => 'completed']);
+        // Update existing payment record (do not create a new one)
+        $payment = Payment::where('booking_id', $booking->id)
+            ->where('payment_method', 'cash')
+            ->first();
 
-        return back()->with('success', 'Pembayaran berhasil dicatat.');
+        if ($payment) {
+            $payment->update([
+                'amount'         => $request->amount,
+                'payment_status' => 'paid',
+                'paid_at'        => now(),
+            ]);
+        } else {
+            // Fallback: create if none exists
+            Payment::create([
+                'booking_id'     => $booking->id,
+                'amount'         => $request->amount,
+                'payment_method' => 'cash',
+                'payment_status' => 'paid',
+                'paid_at'        => now(),
+            ]);
+        }
+
+        // Cash booking stays confirmed until admin marks it completed after the haircut
+        $booking->update(['status' => 'confirmed']);
+
+        return back()->with('success', 'Cash payment confirmed. Booking marked as completed.');
     }
 
     public function update(Request $request, Payment $payment)
@@ -57,6 +74,6 @@ class PaymentController extends Controller
 
         $payment->update($data);
 
-        return back()->with('success', 'Status pembayaran diperbarui.');
+        return back()->with('success', 'Payment status updated successfully.');
     }
 }

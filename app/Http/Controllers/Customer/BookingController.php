@@ -35,7 +35,7 @@ class BookingController extends Controller
         $start     = \Carbon\Carbon::parse($data['booking_date'] . ' ' . $data['start_time']);
         $end       = $start->copy()->addMinutes($totalMins);
 
-        // Cek konflik jadwal
+        // Check for schedule conflicts
         $conflict = Booking::where('barber_id', $data['barber_id'])
             ->where('booking_date', $data['booking_date'])
             ->whereNotIn('status', ['cancelled'])
@@ -49,7 +49,7 @@ class BookingController extends Controller
             })->exists();
 
         if ($conflict) {
-            return back()->withErrors(['start_time' => 'Barber sudah ada jadwal di waktu tersebut.'])->withInput();
+            return back()->withErrors(['start_time' => 'The barber already has a booking at that time. Please choose a different time.'])->withInput();
         }
 
         $isCash  = $data['payment_method'] === 'cash';
@@ -62,7 +62,7 @@ class BookingController extends Controller
                 'booking_date' => $data['booking_date'],
                 'start_time'   => $start->format('H:i'),
                 'end_time'     => $end->format('H:i'),
-                // Cash → pending (tunggu admin konfirmasi), Cashless → langsung confirmed
+                // Cash → pending (wait for admin confirmation), Cashless → confirmed immediately
                 'status'       => $isCash ? 'pending' : 'confirmed',
                 'notes'        => $data['notes'] ?? null,
             ]);
@@ -76,7 +76,7 @@ class BookingController extends Controller
                 ]);
             }
 
-            // Buat payment record awal
+            // Create initial payment record
             Payment::create([
                 'booking_id'     => $booking->id,
                 'amount'         => $services->sum('price'),
@@ -85,15 +85,15 @@ class BookingController extends Controller
             ]);
         });
 
-        // Cash → ke history dengan notif
+        // Cash → redirect to history with notification
         if ($isCash) {
             return redirect()->route('customer.history')
-                ->with('success', 'Booking berhasil dibuat! Menunggu konfirmasi admin. Siapkan pembayaran tunai saat datang.');
+                ->with('success', 'Booking created! Waiting for admin confirmation. Please prepare your cash payment when you arrive.');
         }
 
-        // Cashless → langsung ke halaman pembayaran
+        // Cashless → redirect to payment page
         return redirect()->route('customer.pay', $booking)
-            ->with('info', 'Booking dikonfirmasi! Selesaikan pembayaran sekarang.');
+            ->with('info', 'Booking confirmed! Complete your payment now.');
     }
 
     public function history()
@@ -109,10 +109,10 @@ class BookingController extends Controller
     public function cancel(Booking $booking)
     {
         abort_unless($booking->user_id === Auth::id(), 403);
-        abort_unless($booking->status === 'pending', 422, 'Hanya booking pending yang bisa dibatalkan.');
+        abort_unless($booking->status === 'pending', 422, 'Only pending bookings can be cancelled.');
 
         $booking->update(['status' => 'cancelled']);
 
-        return back()->with('success', 'Booking berhasil dibatalkan.');
+        return back()->with('success', 'Booking cancelled successfully.');
     }
 }

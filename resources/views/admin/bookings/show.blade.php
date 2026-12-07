@@ -6,12 +6,12 @@
 
 @php
 $methodLabels = [
-  'cash'         => 'Cash (Tunai)',
+  'cash'         => 'Cash',
   'midtrans'     => 'Online Payment',
-  'bank_transfer'=> 'Transfer Bank',
-  'transfer'     => 'Transfer Bank',
+  'bank_transfer'=> 'Bank Transfer',
+  'transfer'     => 'Bank Transfer',
   'qris'         => 'QRIS',
-  'credit_card'  => 'Kartu Kredit',
+  'credit_card'  => 'Credit Card',
   'gopay'        => 'GoPay',
   'shopeepay'    => 'ShopeePay',
   'dana'         => 'DANA',
@@ -33,9 +33,9 @@ $methodColors = [
   'indomaret'    => 'bg-red-50 text-red-700 border-red-200',
   'alfamart'     => 'bg-red-50 text-red-600 border-red-200',
 ];
-$payment    = $booking->payments->first();
-$isCash     = $payment && $payment->payment_method === 'cash';
-$isPaid     = $payment && $payment->payment_status === 'paid';
+$payment = $booking->payments->first();
+$isCash  = $payment && $payment->payment_method === 'cash';
+$isPaid  = $payment && $payment->payment_status === 'paid';
 @endphp
 
 @if(session('success'))
@@ -54,7 +54,7 @@ $isPaid     = $payment && $payment->payment_status === 'paid';
     </div>
     {{-- Booking info --}}
     <div class="bg-white border border-[#d2d2d7] rounded-2xl p-6 shadow-[0_1px_4px_rgba(0,0,0,0.04)]">
-      <p class="text-[0.68rem] font-bold tracking-[0.2em] uppercase text-[#aeaeb2] mb-3">Detail Booking</p>
+      <p class="text-[0.68rem] font-bold tracking-[0.2em] uppercase text-[#aeaeb2] mb-3">Booking Details</p>
       <p class="text-[0.95rem] font-bold text-[#111111]">{{ $booking->barber->user->name }}</p>
       <p class="text-[0.82rem] text-[#6e6e73]">{{ $booking->booking_date->format('D, d M Y') }}</p>
       <p class="text-[0.82rem] text-[#6e6e73]">{{ substr($booking->start_time, 0, 5) }} – {{ substr($booking->end_time, 0, 5) }}</p>
@@ -67,12 +67,12 @@ $isPaid     = $payment && $payment->payment_status === 'paid';
   {{-- Services --}}
   <div class="bg-white border border-[#d2d2d7] rounded-2xl overflow-hidden shadow-[0_1px_4px_rgba(0,0,0,0.04)] mb-6">
     <div class="px-6 py-4 border-b border-[#f5f5f7]">
-      <h3 class="text-[0.9rem] font-bold text-[#111111]">Layanan</h3>
+      <h3 class="text-[0.9rem] font-bold text-[#111111]">Services</h3>
     </div>
     <div class="divide-y divide-[#f5f5f7]">
       @foreach($booking->details as $detail)
       <div class="px-6 py-3.5 flex justify-between text-[0.88rem]">
-        <span class="text-[#3a3a3c]">{{ $detail->service->name ?? 'Layanan dihapus' }}</span>
+        <span class="text-[#3a3a3c]">{{ $detail->service->name ?? 'Service removed' }}</span>
         <span class="font-semibold text-[#111111]">Rp {{ number_format($detail->price, 0, ',', '.') }}</span>
       </div>
       @endforeach
@@ -83,10 +83,10 @@ $isPaid     = $payment && $payment->payment_status === 'paid';
     </div>
   </div>
 
-  {{-- Pembayaran --}}
+  {{-- Payment --}}
   <div class="bg-white border border-[#d2d2d7] rounded-2xl overflow-hidden shadow-[0_1px_4px_rgba(0,0,0,0.04)] mb-6">
     <div class="px-6 py-4 border-b border-[#f5f5f7] flex items-center justify-between">
-      <h3 class="text-[0.9rem] font-bold text-[#111111]">Pembayaran</h3>
+      <h3 class="text-[0.9rem] font-bold text-[#111111]">Payment</h3>
       @if($payment)
         @php $mc = $methodColors[$payment->payment_method] ?? 'bg-gray-50 text-gray-600 border-gray-200'; @endphp
         <span class="inline-block text-[0.68rem] font-bold tracking-[0.05em] px-2 py-0.5 rounded-full border {{ $mc }}">
@@ -100,63 +100,76 @@ $isPaid     = $payment && $payment->payment_status === 'paid';
       <div>
         <p class="text-[0.88rem] font-bold text-[#111111]">Rp {{ number_format($payment->amount, 0, ',', '.') }}</p>
         @if($isPaid)
-        <p class="text-[0.78rem] text-[#6e6e73]">Dibayar {{ $payment->paid_at?->format('d M Y H:i') }}</p>
+          <p class="text-[0.78rem] text-[#6e6e73]">Paid on {{ $payment->paid_at?->format('d M Y H:i') }}</p>
         @elseif($payment->payment_status === 'failed')
-        <p class="text-[0.78rem] text-red-500">Pembayaran gagal / kadaluarsa</p>
+          <p class="text-[0.78rem] text-red-500">Payment failed / expired</p>
         @else
-        <p class="text-[0.78rem] text-amber-600">Menunggu pembayaran</p>
+          <p class="text-[0.78rem] text-amber-600">Awaiting payment</p>
         @endif
       </div>
       @if($isPaid)
-      <span class="inline-block text-[0.72rem] font-bold uppercase px-2.5 py-1 rounded-full border bg-green-50 text-green-700 border-green-200">✓ Lunas</span>
+        <span class="inline-block text-[0.72rem] font-bold uppercase px-2.5 py-1 rounded-full border bg-green-50 text-green-700 border-green-200">✓ Paid</span>
       @elseif($payment->payment_status === 'failed')
-      <span class="inline-block text-[0.72rem] font-bold uppercase px-2.5 py-1 rounded-full border bg-red-50 text-red-600 border-red-200">Gagal</span>
+        <span class="inline-block text-[0.72rem] font-bold uppercase px-2.5 py-1 rounded-full border bg-red-50 text-red-600 border-red-200">Failed</span>
       @else
-      <span class="inline-block text-[0.72rem] font-bold uppercase px-2.5 py-1 rounded-full border bg-amber-50 text-amber-700 border-amber-200">Pending</span>
+        <span class="inline-block text-[0.72rem] font-bold uppercase px-2.5 py-1 rounded-full border bg-amber-50 text-amber-700 border-amber-200">Pending</span>
       @endif
     </div>
     @else
-    <p class="px-6 py-4 text-[0.85rem] text-[#6e6e73]">Belum ada data pembayaran.</p>
+    <p class="px-6 py-4 text-[0.85rem] text-[#6e6e73]">No payment record yet.</p>
     @endif
 
-    {{-- Form konfirmasi pembayaran: HANYA untuk Cash yang belum lunas --}}
+    {{-- Confirm cash payment: only shown for unpaid cash bookings --}}
     @if($isCash && !$isPaid)
     <div class="px-6 py-4 bg-amber-50 border-t border-amber-100">
       <p class="text-[0.78rem] font-semibold text-amber-800 mb-3">
-        💵 Konfirmasi Pembayaran Tunai
+        💵 Confirm Cash Payment
       </p>
       <form method="POST" action="{{ route('admin.payments.store') }}" class="flex items-end gap-3 flex-wrap">
         @csrf
         <input type="hidden" name="booking_id" value="{{ $booking->id }}" />
         <div class="flex flex-col gap-1">
-          <label class="text-[0.72rem] font-semibold text-[#6e6e73]">Jumlah (Rp)</label>
+          <label class="text-[0.72rem] font-semibold text-[#6e6e73]">Amount (Rp)</label>
           <input type="number" name="amount" value="{{ $booking->total }}" min="0"
             class="px-3 py-2 text-[0.85rem] border border-[#d2d2d7] rounded-lg bg-white outline-none focus:border-[#111111] w-36" />
         </div>
         <input type="hidden" name="payment_method" value="cash" />
         <button type="submit" class="px-4 py-2 bg-[#111111] text-white text-[0.82rem] font-semibold rounded-lg hover:opacity-80 cursor-pointer border-0">
-          Konfirmasi Bayar Tunai
+          Confirm Cash Received
         </button>
       </form>
     </div>
     @elseif(!$isCash && $payment && !$isPaid)
     <div class="px-6 py-3 bg-teal-50 border-t border-teal-100">
       <p class="text-[0.78rem] text-teal-700">
-        🔒 Pembayaran online diproses otomatis melalui Midtrans. Admin tidak perlu melakukan apapun.
+        🔒 Online payment is processed automatically. No action needed from admin.
       </p>
+    </div>
+    @elseif(!$isCash && $isPaid && $booking->status === 'confirmed')
+    <div class="px-6 py-4 bg-green-50 border-t border-green-100">
+      <p class="text-[0.78rem] font-semibold text-green-800 mb-3">
+        ✂️ Payment received. Mark as <strong>Completed</strong> once the haircut is done.
+      </p>
+      <form method="POST" action="{{ route('admin.bookings.status', $booking) }}">
+        @csrf @method('PUT')
+        <input type="hidden" name="status" value="completed" />
+        <button type="submit" class="px-4 py-2 bg-[#111111] text-white text-[0.82rem] font-semibold rounded-lg hover:opacity-80 cursor-pointer border-0">
+          Mark as Completed
+        </button>
+      </form>
     </div>
     @endif
   </div>
 
   @if($booking->notes)
   <div class="bg-white border border-[#d2d2d7] rounded-2xl p-6 shadow-[0_1px_4px_rgba(0,0,0,0.04)]">
-    <p class="text-[0.68rem] font-bold tracking-[0.2em] uppercase text-[#aeaeb2] mb-2">Catatan Customer</p>
+    <p class="text-[0.68rem] font-bold tracking-[0.2em] uppercase text-[#aeaeb2] mb-2">Customer Notes</p>
     <p class="text-[0.88rem] text-[#3a3a3c] italic">"{{ $booking->notes }}"</p>
   </div>
   @endif
 
   <div class="mt-6">
-    <a href="{{ route('admin.bookings.index') }}" class="text-[0.82rem] font-semibold text-[#6e6e73] no-underline hover:text-[#111111]">← Kembali ke daftar booking</a>
+    <a href="{{ route('admin.bookings.index') }}" class="text-[0.82rem] font-semibold text-[#6e6e73] no-underline hover:text-[#111111]">← Back to bookings</a>
   </div>
 </div>
 @endsection

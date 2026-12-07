@@ -6,12 +6,12 @@
 
 @php
 $methodLabels = [
-  'cash'         => 'Cash (Tunai)',
+  'cash'         => 'Cash',
   'midtrans'     => 'Online Payment',
-  'bank_transfer'=> 'Transfer Bank',
-  'transfer'     => 'Transfer Bank',
+  'bank_transfer'=> 'Bank Transfer',
+  'transfer'     => 'Bank Transfer',
   'qris'         => 'QRIS',
-  'credit_card'  => 'Kartu Kredit',
+  'credit_card'  => 'Credit Card',
   'gopay'        => 'GoPay',
   'shopeepay'    => 'ShopeePay',
   'dana'         => 'DANA',
@@ -38,15 +38,15 @@ $methodColors = [
 {{-- Summary stats --}}
 <div class="grid grid-cols-4 gap-4 mb-8 max-lg:grid-cols-2 max-sm:grid-cols-1">
   <div class="bg-white border border-[#d2d2d7] rounded-2xl px-6 py-5 shadow-[0_1px_4px_rgba(0,0,0,0.04)]">
-    <p class="text-[0.68rem] font-bold tracking-[0.2em] uppercase text-[#aeaeb2] mb-1">Total Transaksi</p>
+    <p class="text-[0.68rem] font-bold tracking-[0.2em] uppercase text-[#aeaeb2] mb-1">Total Transactions</p>
     <p class="text-[2rem] font-extrabold text-[#111111] tracking-tight leading-none">{{ number_format($stats['total']) }}</p>
   </div>
   <div class="bg-white border border-[#d2d2d7] rounded-2xl px-6 py-5 shadow-[0_1px_4px_rgba(0,0,0,0.04)]">
-    <p class="text-[0.68rem] font-bold tracking-[0.2em] uppercase text-[#aeaeb2] mb-1">Sudah Lunas</p>
+    <p class="text-[0.68rem] font-bold tracking-[0.2em] uppercase text-[#aeaeb2] mb-1">Paid</p>
     <p class="text-[2rem] font-extrabold text-green-600 tracking-tight leading-none">{{ number_format($stats['paid']) }}</p>
   </div>
   <div class="bg-white border border-[#d2d2d7] rounded-2xl px-6 py-5 shadow-[0_1px_4px_rgba(0,0,0,0.04)]">
-    <p class="text-[0.68rem] font-bold tracking-[0.2em] uppercase text-[#aeaeb2] mb-1">Belum Bayar</p>
+    <p class="text-[0.68rem] font-bold tracking-[0.2em] uppercase text-[#aeaeb2] mb-1">Unpaid</p>
     <p class="text-[2rem] font-extrabold text-amber-500 tracking-tight leading-none">{{ number_format($stats['pending']) }}</p>
   </div>
   <div class="bg-[#0a0a0a] border border-[#0a0a0a] rounded-2xl px-6 py-5 shadow-[0_1px_4px_rgba(0,0,0,0.04)]">
@@ -61,13 +61,13 @@ $methodColors = [
 <div class="mb-4 px-4 py-3 bg-green-50 border border-green-200 rounded-xl text-[0.84rem] text-green-800">✓ {{ session('success') }}</div>
 @endif
 
-{{-- Tabel payments --}}
+{{-- Payments table --}}
 <div class="bg-white border border-[#d2d2d7] rounded-2xl overflow-hidden shadow-[0_1px_4px_rgba(0,0,0,0.04)]">
   <div class="px-6 py-4 border-b border-[#f5f5f7]">
-    <h3 class="text-[0.95rem] font-bold text-[#111111]">Semua Pembayaran</h3>
+    <h3 class="text-[0.95rem] font-bold text-[#111111]">All Payments</h3>
     <p class="text-[0.78rem] text-[#aeaeb2] mt-0.5">
-      Status pembayaran <span class="font-semibold text-amber-600">Cash</span> bisa diubah manual.
-      Pembayaran online diperbarui otomatis oleh sistem.
+      <span class="font-semibold text-amber-600">Cash</span> payment status can be updated manually.
+      Online payments are updated automatically by the system.
     </p>
   </div>
 
@@ -77,10 +77,10 @@ $methodColors = [
         <th class="text-left px-5 py-3.5 text-[0.7rem] font-bold text-[#6e6e73] uppercase tracking-[0.1em]">#</th>
         <th class="text-left px-5 py-3.5 text-[0.7rem] font-bold text-[#6e6e73] uppercase tracking-[0.1em]">Customer</th>
         <th class="text-left px-5 py-3.5 text-[0.7rem] font-bold text-[#6e6e73] uppercase tracking-[0.1em]">Booking</th>
-        <th class="text-left px-5 py-3.5 text-[0.7rem] font-bold text-[#6e6e73] uppercase tracking-[0.1em]">Jumlah</th>
-        <th class="text-left px-5 py-3.5 text-[0.7rem] font-bold text-[#6e6e73] uppercase tracking-[0.1em]">Metode</th>
+        <th class="text-left px-5 py-3.5 text-[0.7rem] font-bold text-[#6e6e73] uppercase tracking-[0.1em]">Amount</th>
+        <th class="text-left px-5 py-3.5 text-[0.7rem] font-bold text-[#6e6e73] uppercase tracking-[0.1em]">Method</th>
         <th class="text-left px-5 py-3.5 text-[0.7rem] font-bold text-[#6e6e73] uppercase tracking-[0.1em]">Status</th>
-        <th class="text-left px-5 py-3.5 text-[0.7rem] font-bold text-[#6e6e73] uppercase tracking-[0.1em]">Waktu Bayar</th>
+        <th class="text-left px-5 py-3.5 text-[0.7rem] font-bold text-[#6e6e73] uppercase tracking-[0.1em]">Paid At</th>
         <th class="px-5 py-3.5"></th>
       </tr>
     </thead>
@@ -107,14 +107,14 @@ $methodColors = [
           Rp {{ number_format($payment->amount, 0, ',', '.') }}
         </td>
 
-        {{-- Metode dengan label asli --}}
+        {{-- Method label --}}
         <td class="px-5 py-3.5">
           <span class="inline-block text-[0.68rem] font-bold tracking-[0.04em] px-2 py-0.5 rounded-full border {{ $mc }}">
             {{ $ml }}
           </span>
         </td>
 
-        {{-- Status: hanya bisa diubah manual jika Cash --}}
+        {{-- Status: editable only for cash --}}
         <td class="px-5 py-3.5">
           @if($isCash)
           <form method="POST" action="{{ route('admin.payments.update', $payment) }}">
@@ -122,13 +122,12 @@ $methodColors = [
             <select name="payment_status" onchange="this.form.submit()"
               class="px-2 py-1 text-[0.75rem] border border-[#d2d2d7] rounded-lg bg-white outline-none focus:border-[#111111] cursor-pointer
                 {{ $payment->payment_status === 'paid' ? 'text-green-700' : ($payment->payment_status === 'pending' ? 'text-amber-600' : 'text-red-600') }}">
-              @foreach(['pending' => 'Belum Bayar', 'paid' => 'Lunas', 'failed' => 'Gagal', 'refunded' => 'Refund'] as $val => $lbl)
+              @foreach(['pending' => 'Unpaid', 'paid' => 'Paid', 'failed' => 'Failed', 'refunded' => 'Refunded'] as $val => $lbl)
                 <option value="{{ $val }}" {{ $payment->payment_status === $val ? 'selected' : '' }}>{{ $lbl }}</option>
               @endforeach
             </select>
           </form>
           @else
-          {{-- Cashless: readonly badge --}}
           @php
             $sc = match($payment->payment_status) {
               'paid'     => 'bg-green-50 text-green-700 border-green-200',
@@ -137,14 +136,14 @@ $methodColors = [
               default    => 'bg-amber-50 text-amber-700 border-amber-200',
             };
             $sl = match($payment->payment_status) {
-              'paid'     => 'Lunas',
-              'failed'   => 'Gagal',
-              'refunded' => 'Refund',
-              default    => 'Belum Bayar',
+              'paid'     => 'Paid',
+              'failed'   => 'Failed',
+              'refunded' => 'Refunded',
+              default    => 'Unpaid',
             };
           @endphp
           <span class="inline-block text-[0.68rem] font-bold tracking-[0.04em] uppercase px-2 py-0.5 rounded-full border {{ $sc }}">{{ $sl }}</span>
-          <p class="text-[0.63rem] text-[#aeaeb2] mt-0.5">Auto sistem</p>
+          <p class="text-[0.63rem] text-[#aeaeb2] mt-0.5">Auto</p>
           @endif
         </td>
 
@@ -154,14 +153,14 @@ $methodColors = [
         <td class="px-5 py-3.5 text-right">
           <a href="{{ route('admin.bookings.show', $payment->booking_id) }}"
              class="text-[0.78rem] font-semibold text-[#111111] no-underline hover:opacity-60">
-            Detail →
+            View →
           </a>
         </td>
       </tr>
       @empty
       <tr>
         <td colspan="8" class="px-5 py-12 text-center text-[#aeaeb2] text-[0.88rem]">
-          Belum ada pembayaran.
+          No payments recorded yet.
         </td>
       </tr>
       @endforelse

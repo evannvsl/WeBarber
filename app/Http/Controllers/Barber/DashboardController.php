@@ -13,7 +13,7 @@ class DashboardController extends Controller
     {
         $barber = Auth::user()->barber;
         if (! $barber) {
-            abort(403, 'Profil barber belum tersedia.');
+            abort(403, 'Barber profile not found.');
         }
         return $barber;
     }

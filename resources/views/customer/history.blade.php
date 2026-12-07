@@ -19,14 +19,14 @@
   @if(request('paid'))
   <div class="mb-6 flex items-center gap-3 px-4 py-3 bg-green-50 border border-green-200 rounded-xl text-[0.85rem] text-green-800">
     <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-    <span><strong>Pembayaran berhasil!</strong> Booking kamu sudah lunas dan dikonfirmasi.</span>
+    <span><strong>Payment successful!</strong> Your booking is confirmed and paid.</span>
   </div>
   @endif
 
   @if(request('pending'))
   <div class="mb-6 flex items-center gap-3 px-4 py-3 bg-blue-50 border border-blue-200 rounded-xl text-[0.85rem] text-blue-800">
     <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>
-    <span><strong>Instruksi pembayaran sudah dikirim.</strong> Selesaikan transfer / pembayaran sesuai instruksi yang dikirim ke email kamu.</span>
+    <span><strong>Payment instructions sent.</strong> Complete the transfer as instructed — your booking is reserved.</span>
   </div>
   @endif
 
@@ -49,6 +49,7 @@
   <div class="flex flex-col gap-4">
     @foreach($bookings as $booking)
     <div class="border border-[#d2d2d7] rounded-2xl bg-white overflow-hidden shadow-[0_1px_4px_rgba(0,0,0,0.04)]">
+
       {{-- Header --}}
       <div class="px-6 py-4 border-b border-[#f5f5f7] flex items-center justify-between gap-4 flex-wrap">
         <div class="flex items-center gap-4">
@@ -74,7 +75,7 @@
           @foreach($booking->details as $detail)
           <div class="flex justify-between text-[0.85rem]">
             <span class="text-[#3a3a3c]">{{ $detail->service->name ?? 'Service removed' }}</span>
-            <span class="text-[#6e6e73]">{{ 'Rp ' . number_format($detail->price, 0, ',', '.') }}</span>
+            <span class="text-[#6e6e73]">Rp {{ number_format($detail->price, 0, ',', '.') }}</span>
           </div>
           @endforeach
         </div>
@@ -90,15 +91,15 @@
       </div>
       @endif
 
-      {{-- Actions --}}
+      {{-- Payment status --}}
       @php
         $payment = $booking->payments->first();
         $methodLabels = [
-          'cash'         => 'Cash (Tunai)',
-          'transfer'     => 'Transfer Bank',
+          'cash'         => 'Cash',
+          'transfer'     => 'Bank Transfer',
           'qris'         => 'QRIS',
-          'bank_transfer'=> 'Transfer Bank',
-          'credit_card'  => 'Kartu Kredit',
+          'bank_transfer'=> 'Bank Transfer',
+          'credit_card'  => 'Credit Card',
           'gopay'        => 'GoPay',
           'shopeepay'    => 'ShopeePay',
           'dana'         => 'DANA',
@@ -109,46 +110,40 @@
         ];
       @endphp
 
-      {{-- Status pembayaran --}}
       @if($payment)
       <div class="px-6 pb-5">
         @if($payment->payment_status === 'paid')
-          {{-- Lunas --}}
           <div class="flex items-center gap-2 px-3 py-2 bg-green-50 border border-green-200 rounded-xl text-[0.8rem] text-green-700">
             <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
             <span>
-              <strong>Lunas</strong> ·
+              <strong>Paid</strong> ·
               {{ $methodLabels[$payment->payment_method] ?? strtoupper($payment->payment_method) }} ·
               {{ $payment->paid_at?->format('d M Y H:i') }}
             </span>
           </div>
 
         @elseif($payment->payment_status === 'pending' && $payment->payment_method === 'cash')
-          {{-- Cash menunggu kedatangan --}}
           <div class="flex items-center gap-2 px-3 py-2 bg-amber-50 border border-amber-200 rounded-xl text-[0.8rem] text-amber-700">
             <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>
-            <span>Bayar <strong>tunai</strong> saat datang ke barbershop</span>
+            <span>Pay <strong>cash</strong> when you arrive at the barbershop</span>
           </div>
 
         @elseif($payment->payment_status === 'pending' && $payment->payment_method !== 'cash')
-          {{-- Online sudah booking tapi belum selesai bayar --}}
           <div class="flex items-center gap-2 px-3 py-2 bg-blue-50 border border-blue-200 rounded-xl text-[0.8rem] text-blue-700">
             <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>
-            <span>Pembayaran online <strong>sedang diproses</strong> — cek email atau aplikasi e-wallet kamu</span>
+            <span>Payment <strong>in progress</strong> — check your email or e-wallet app</span>
           </div>
 
         @elseif($payment->payment_status === 'failed')
-          {{-- Gagal --}}
           <div class="flex items-center gap-2 px-3 py-2 bg-red-50 border border-red-200 rounded-xl text-[0.8rem] text-red-700">
             <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
-            <span>Pembayaran <strong>gagal/kadaluarsa</strong> — hubungi admin jika perlu bantuan</span>
+            <span>Payment <strong>failed / expired</strong> — contact admin if you need help</span>
           </div>
 
         @elseif($payment->payment_status === 'refunded')
-          {{-- Refund --}}
           <div class="flex items-center gap-2 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-[0.8rem] text-slate-600">
             <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/></svg>
-            <span>Dana telah <strong>dikembalikan (refund)</strong></span>
+            <span>Your payment has been <strong>refunded</strong></span>
           </div>
         @endif
       </div>

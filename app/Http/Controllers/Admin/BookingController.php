@@ -29,15 +29,17 @@ class BookingController extends Controller
             'status' => 'required|in:pending,confirmed,completed,cancelled',
         ]);
 
-        // Booking cashless (payment method bukan cash) tidak boleh diubah statusnya manual oleh admin
-        // karena sudah otomatis dari Midtrans webhook
         $payment = $booking->payments()->first();
-        if ($payment && $payment->payment_method !== 'cash') {
-            return back()->with('error', 'Status booking cashless dikelola otomatis oleh sistem pembayaran.');
+        $isCashless = $payment && $payment->payment_method !== 'cash';
+
+        // For cashless bookings: only allow confirmed → completed (marking service done)
+        // All other transitions are handled automatically by the payment system.
+        if ($isCashless && !($booking->status === 'confirmed' && $data['status'] === 'completed')) {
+            return back()->with('error', 'Cashless booking status is managed automatically. You can only mark a confirmed booking as completed once the haircut is done.');
         }
 
         $booking->update($data);
 
-        return back()->with('success', 'Status booking berhasil diperbarui.');
+        return back()->with('success', 'Booking status updated successfully.');
     }
 }

@@ -37,7 +37,7 @@ class ServiceController extends Controller
 
         Service::create($data);
 
-        return redirect()->route('admin.services.index')->with('success', 'Layanan berhasil ditambahkan.');
+        return redirect()->route('admin.services.index')->with('success', 'Service added successfully.');
     }
 
     public function edit(Service $service)
@@ -60,7 +60,7 @@ class ServiceController extends Controller
 
         $service->update($data);
 
-        return redirect()->route('admin.services.index')->with('success', 'Layanan berhasil diperbarui.');
+        return redirect()->route('admin.services.index')->with('success', 'Service updated successfully.');
     }
 
     public function destroy(Service $service)
@@ -68,10 +68,10 @@ class ServiceController extends Controller
         // Jika service sudah pernah dipakai di booking, nonaktifkan saja (tidak hapus)
         if ($service->bookingDetails()->exists()) {
             $service->update(['is_active' => false]);
-            return back()->with('success', 'Layanan dinonaktifkan karena sudah pernah digunakan dalam booking.');
+            return back()->with('success', 'Service deactivated because it has been used in existing bookings.');
         }
 
         $service->delete();
-        return back()->with('success', 'Layanan berhasil dihapus.');
+        return back()->with('success', 'Service deleted successfully.');
     }
 }

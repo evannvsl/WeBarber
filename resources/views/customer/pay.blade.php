@@ -1,12 +1,12 @@
 @extends('layouts.app')
-@section('title', 'Pembayaran — WeBarber')
+@section('title', 'Payment — WeBarber')
 
 @section('content')
 
 <section class="bg-[#f5f5f7] border-b border-[#d2d2d7] py-14 px-8 text-center">
-  <p class="text-[0.68rem] font-bold tracking-[0.25em] uppercase text-[#b8a060] mb-2">Langkah Terakhir</p>
-  <h2 class="text-[clamp(1.8rem,4vw,2.6rem)] font-extrabold tracking-[-1px] text-[#111111] leading-none">Selesaikan Pembayaran</h2>
-  <p class="text-[0.88rem] text-[#6e6e73] mt-2">Booking kamu sudah dikonfirmasi. Bayar sekarang untuk mengamankan jadwal.</p>
+  <p class="text-[0.68rem] font-bold tracking-[0.25em] uppercase text-[#b8a060] mb-2">Last Step</p>
+  <h2 class="text-[clamp(1.8rem,4vw,2.6rem)] font-extrabold tracking-[-1px] text-[#111111] leading-none">Complete Your Payment</h2>
+  <p class="text-[0.88rem] text-[#6e6e73] mt-2">Your booking is confirmed. Pay now to secure your slot.</p>
 </section>
 
 <main class="max-w-[520px] mx-auto px-6 pb-24 pt-10">
@@ -18,13 +18,13 @@
   </div>
   @endif
 
-  {{-- Ringkasan booking --}}
+  {{-- Booking summary --}}
   <div class="bg-white border border-[#d2d2d7] rounded-2xl overflow-hidden shadow-[0_1px_6px_rgba(0,0,0,0.05)] mb-6">
     <div class="px-6 py-4 border-b border-[#f5f5f7] bg-[#111111]">
       <p class="text-[0.68rem] font-bold tracking-[0.2em] uppercase text-white/40 mb-0.5">Booking #{{ $booking->id }}</p>
       <p class="text-[1rem] font-bold text-white">{{ $booking->barber->user->name }}</p>
       <p class="text-[0.82rem] text-white/60">
-        {{ $booking->booking_date->translatedFormat('D, d M Y') }} · {{ substr($booking->start_time, 0, 5) }}–{{ substr($booking->end_time, 0, 5) }}
+        {{ $booking->booking_date->format('D, d M Y') }} · {{ substr($booking->start_time, 0, 5) }}–{{ substr($booking->end_time, 0, 5) }}
       </p>
     </div>
 
@@ -43,18 +43,18 @@
     </div>
   </div>
 
-  {{-- Metode tersedia --}}
+  {{-- Available payment methods --}}
   <div class="mb-6 p-4 bg-white border border-[#d2d2d7] rounded-2xl">
-    <p class="text-[0.72rem] font-bold tracking-[0.15em] uppercase text-[#aeaeb2] mb-3">Metode Pembayaran Tersedia</p>
+    <p class="text-[0.72rem] font-bold tracking-[0.15em] uppercase text-[#aeaeb2] mb-3">Available Payment Methods</p>
     <div class="flex flex-wrap gap-2">
       @foreach([
-        ['🏦', 'Transfer Bank'],
+        ['🏦', 'Bank Transfer'],
         ['📱', 'QRIS'],
         ['💚', 'GoPay'],
         ['🟠', 'ShopeePay'],
         ['💜', 'OVO'],
         ['🔵', 'DANA'],
-        ['💳', 'Kartu Kredit'],
+        ['💳', 'Credit Card'],
         ['🏪', 'Indomaret'],
         ['🏪', 'Alfamart'],
       ] as [$icon, $name])
@@ -63,27 +63,27 @@
       </span>
       @endforeach
     </div>
-    <p class="text-[0.74rem] text-[#aeaeb2] mt-3">Pilih metode favoritmu di popup pembayaran yang akan muncul.</p>
+    <p class="text-[0.74rem] text-[#aeaeb2] mt-3">Choose your preferred method in the payment popup.</p>
   </div>
 
-  {{-- Tombol utama --}}
+  {{-- Main button --}}
   <button id="pay-btn"
     data-snap-url="{{ route('customer.payment.snap_token', $booking) }}"
     class="w-full py-3.5 bg-[#111111] text-white text-[0.95rem] font-bold rounded-2xl transition-opacity hover:opacity-80 cursor-pointer flex items-center justify-center gap-2.5 shadow-[0_4px_16px_rgba(0,0,0,0.15)]">
     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
     </svg>
-    <span id="pay-btn-text">Bayar Sekarang · Rp {{ number_format($booking->total, 0, ',', '.') }}</span>
+    <span id="pay-btn-text">Pay Now · Rp {{ number_format($booking->total, 0, ',', '.') }}</span>
   </button>
 
   <p class="text-center text-[0.75rem] text-[#aeaeb2] mt-3">
-    Pembayaran aman & terenkripsi oleh
+    Payments are secure and encrypted by
     <span class="font-semibold text-[#6e6e73]">Midtrans</span>
   </p>
 
   <div class="mt-6 text-center">
     <a href="{{ route('customer.history') }}" class="text-[0.8rem] text-[#aeaeb2] no-underline hover:text-[#111111]">
-      Bayar nanti via halaman History →
+      Pay later via the History page →
     </a>
   </div>
 
@@ -117,7 +117,7 @@
 
   btn.addEventListener('click', function () {
     btn.disabled = true;
-    btnText.textContent = 'Memproses...';
+    btnText.textContent = 'Processing...';
     btn.querySelector('svg').classList.add('animate-spin');
 
     fetch(btn.dataset.snapUrl, {
@@ -149,7 +149,7 @@
         },
         onError: function (result) {
           sendCallback(result, function() {
-            alert('Pembayaran gagal. Silakan coba lagi.');
+            alert('Payment failed. Please try again.');
             resetBtn();
           });
         },
@@ -159,7 +159,7 @@
       });
     })
     .catch(function () {
-      alert('Terjadi kesalahan koneksi. Refresh halaman dan coba lagi.');
+      alert('Connection error. Refresh the page and try again.');
       resetBtn();
     });
   });
