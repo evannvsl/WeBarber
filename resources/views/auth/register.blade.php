@@ -25,9 +25,10 @@
     <input
       type="email" id="email" name="email"
       value="{{ old('email') }}" required
-      placeholder="you@example.com"
+      placeholder="yourname@gmail.com"
       class="w-full px-4 py-2.5 text-[0.9rem] border border-[#d2d2d7] rounded-xl bg-white outline-none transition-colors focus:border-[#111111] placeholder:text-[#aeaeb2]"
     />
+    <p class="text-[0.74rem] text-[#aeaeb2] mt-0.5">Hanya email <span class="font-semibold text-[#6e6e73]">@gmail.com</span> yang diterima untuk customer.</p>
   </div>
 
   <div class="flex flex-col gap-1.5">

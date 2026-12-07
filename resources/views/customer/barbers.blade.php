@@ -211,7 +211,7 @@
           <div>
             <p style="margin:0 0 .15rem;font-size:.68rem;font-weight:700;letter-spacing:.25em;text-transform:uppercase;color:#b8a060;">Services</p>
             <span style="font-size:.88rem;font-weight:550;color:#0a0a0a; margin-top:-.25rem;">Choose Service</span>
-            <span style="font-size:.8rem;font-weight:400;color:#aeaeb2;margin-left:.35rem;">(can choose more than one)</span>
+            <span style="font-size:.8rem;font-weight:400;color:#aeaeb2;margin-left:.35rem;">(Haircut &amp; Beard: max 1 each)</span>
           </div>
           {{-- Live summary: muncul saat ada yang dipilih --}}
           <div id="svc-summary" style="display:none;text-align:right;flex-shrink:0;">
@@ -231,23 +231,29 @@
             return 'Haircut & Styling';
           });
 
+          /* 'single' => true : hanya boleh pilih 1 service di kategori itu */
           $categoryMeta = [
-            'Haircut & Styling'    => ['eyebrow' => 'Haircut'],
-            'Beard & Shave'        => ['eyebrow' => 'Beard'],
-            'Hair & Scalp Treatment' => ['eyebrow' => 'Treatment'],
+            'Haircut & Styling'    => ['eyebrow' => 'Haircut',   'single' => true],
+            'Beard & Shave'        => ['eyebrow' => 'Beard',     'single' => true],
+            'Hair & Scalp Treatment' => ['eyebrow' => 'Treatment', 'single' => false],
           ];
         @endphp
 
         @foreach($grouped as $category => $categoryServices)
         @php
-          $meta = $categoryMeta[$category] ?? ['icon' => '•', 'eyebrow' => 'Services'];
+          $meta = $categoryMeta[$category] ?? ['eyebrow' => 'Services', 'single' => false];
         @endphp
 
         {{-- Category header --}}
         <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.75rem;{{ !$loop->first ? 'margin-top:1.5rem;' : '' }}">
           <div>
             <p style="margin:0;font-size:.65rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#b8a060;line-height:1;">{{ $meta['eyebrow'] }}</p>
-            <p style="margin:.1rem 0 0;font-size:.9rem;font-weight:600;color:#0a0a0a;letter-spacing:-.3px;line-height:1.2; margin-top:.25rem;">{{ $category }}</p>
+            <p style="margin:.1rem 0 0;font-size:.9rem;font-weight:600;color:#0a0a0a;letter-spacing:-.3px;line-height:1.2; margin-top:.25rem;">
+              {{ $category }}
+              <span style="font-size:.72rem;font-weight:400;color:#aeaeb2;margin-left:.25rem;">
+                {{ $meta['single'] ? '(pilih 1)' : '(boleh lebih dari 1)' }}
+              </span>
+            </p>
           </div>
         </div>
 
@@ -257,6 +263,8 @@
           @php $checked = in_array($service->id, old('service_ids', [])); @endphp
           <label
             class="svc-card"
+            data-category="{{ $category }}"
+            data-single="{{ $meta['single'] ? '1' : '0' }}"
             data-price="{{ $service->price }}"
             data-duration="{{ $service->duration_minutes }}"
             style="position:relative;display:flex;flex-direction:column;gap:.4rem;padding:1rem 1.1rem;
@@ -313,6 +321,98 @@
 
       </div>
 
+      {{-- ── Payment Method ── --}}
+      <div style="margin-top:1.75rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:1rem;padding-bottom:.75rem;border-bottom:1px solid #e8e8ed;">
+          <div>
+            <p style="margin:0 0 .15rem;font-size:.68rem;font-weight:700;letter-spacing:.25em;text-transform:uppercase;color:#b8a060;">Payment</p>
+            <span style="font-size:.88rem;font-weight:550;color:#0a0a0a;">Choose Payment Method</span>
+          </div>
+        </div>
+
+        @php
+          $paymentOptions = [
+            'online' => [
+              'label' => 'Online Payment',
+              'hint'  => 'Transfer Bank, QRIS, GoPay, ShopeePay, OVO, Kartu Kredit',
+              'icon'  => '💳',
+              'badge' => 'Bayar Online via Midtrans',
+            ],
+            'cash' => [
+              'label' => 'Cash',
+              'hint'  => 'Bayar tunai langsung di barbershop',
+              'icon'  => '💵',
+              'badge' => 'Bayar di Tempat',
+            ],
+          ];
+          $selectedPayment = old('payment_method', 'online');
+        @endphp
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.75rem;" id="payment-method-grid">
+          @foreach($paymentOptions as $value => $opt)
+          @php $isChecked = $selectedPayment === $value; @endphp
+          <label class="pay-card"
+            data-value="{{ $value }}"
+            style="position:relative;display:flex;flex-direction:column;gap:.5rem;padding:1rem 1.1rem;
+                   border:1px solid {{ $isChecked ? '#0a0a0a' : '#d2d2d7' }};
+                   border-radius:.875rem;
+                   background:{{ $isChecked ? '#0a0a0a' : '#fff' }};
+                   cursor:pointer;transition:all .2s;box-shadow:{{ $isChecked ? '0 4px 16px rgba(0,0,0,.18)' : '0 1px 3px rgba(0,0,0,.04)' }};
+                   {{ $isChecked ? 'transform:translateY(-2px);' : '' }}">
+            <input type="radio" name="payment_method" value="{{ $value }}"
+              {{ $isChecked ? 'checked' : '' }}
+              style="position:absolute;opacity:0;pointer-events:none;" />
+            {{-- tick --}}
+            <span class="pay-tick" style="position:absolute;top:.65rem;right:.75rem;width:1.15rem;height:1.15rem;border-radius:50%;
+                         border:1px solid {{ $isChecked ? '#b8a060' : '#d2d2d7' }};
+                         background:{{ $isChecked ? '#b8a060' : 'transparent' }};
+                         display:flex;align-items:center;justify-content:center;
+                         font-size:.6rem;font-weight:700;color:{{ $isChecked ? '#fff' : 'transparent' }};
+                         transition:all .2s;">✓</span>
+            {{-- icon + label --}}
+            <div style="display:flex;align-items:center;gap:.5rem;padding-right:1.6rem;">
+              <span style="font-size:1.2rem;line-height:1;">{{ $opt['icon'] }}</span>
+              <span class="pay-label" style="font-size:.92rem;font-weight:700;line-height:1.3;color:{{ $isChecked ? '#fff' : '#0a0a0a' }};transition:color .2s;">
+                {{ $opt['label'] }}
+              </span>
+            </div>
+            {{-- hint --}}
+            <p class="pay-hint" style="margin:0;font-size:.74rem;line-height:1.5;color:{{ $isChecked ? 'rgba(255,255,255,.5)' : '#6e6e73' }};transition:color .2s;">
+              {{ $opt['hint'] }}
+            </p>
+            {{-- badge --}}
+            <span class="pay-badge" style="display:inline-block;font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+                         padding:.2rem .6rem;border-radius:999px;
+                         background:{{ $isChecked ? '#b8a060' : '#f5f5f7' }};
+                         color:{{ $isChecked ? '#fff' : '#aeaeb2' }};
+                         width:fit-content;transition:all .2s;">
+              {{ $opt['badge'] }}
+            </span>
+          </label>
+          @endforeach
+        </div>
+
+        @error('payment_method')
+        <p style="margin:.5rem 0 0;font-size:.78rem;color:#dc2626;font-weight:500;">⚠ Pilih metode pembayaran.</p>
+        @enderror
+
+        {{-- Info box: muncul sesuai pilihan --}}
+        <div id="pay-info-online" style="display:{{ $selectedPayment === 'online' ? 'flex' : 'none' }};
+             margin-top:.75rem;padding:.75rem 1rem;border-radius:.75rem;
+             background:#fffbeb;border:1px solid #fde68a;
+             align-items:flex-start;gap:.6rem;font-size:.82rem;color:#92400e;">
+          <span style="font-size:1rem;line-height:1.3;flex-shrink:0;">ℹ</span>
+          <span>Setelah booking dikonfirmasi admin, kamu akan mendapat tombol <strong>Bayar Sekarang</strong> di halaman History. Pembayaran dilakukan via Midtrans — tersedia Transfer Bank, QRIS, GoPay, ShopeePay, OVO, dan Kartu Kredit.</span>
+        </div>
+        <div id="pay-info-cash" style="display:{{ $selectedPayment === 'cash' ? 'flex' : 'none' }};
+             margin-top:.75rem;padding:.75rem 1rem;border-radius:.75rem;
+             background:#f0fdf4;border:1px solid #bbf7d0;
+             align-items:flex-start;gap:.6rem;font-size:.82rem;color:#166534;">
+          <span style="font-size:1rem;line-height:1.3;flex-shrink:0;">✓</span>
+          <span>Pembayaran dilakukan <strong>tunai langsung di barbershop</strong> saat kedatangan. Pastikan membawa uang sesuai total tagihan.</span>
+        </div>
+      </div>
+
       <div class="wb-actions">
         @auth
         <button type="submit" class="wb-btn primary">Make a Reservation</button>
@@ -343,31 +443,31 @@
           <tr>
             <td class="num">1</td>
             <td class="name">Evan</td>
-            <td>Founder</td>
+            <td>Founder &amp; Head Barber</td>
             <td>evangalangwry11@email.com</td>
           </tr>
           <tr>
             <td class="num">2</td>
-            <td class="name">Robbi</td>
-            <td>Co-Founder</td>
-            <td>robbi@gmail.com</td>
+            <td class="name">Fairus</td>
+            <td>Co-Founder &amp; Vice Barber</td>
+            <td>fairuzrasidin33@email.com</td>
           </tr>
           <tr>
             <td class="num">3</td>
-            <td class="name">Fairuz</td>
-            <td>Admin</td>
-            <td>fairuzrasidin33@email.com</td>
+            <td class="name">Robbi</td>
+            <td>Barber</td>
+            <td>robbi@email.com</td>
           </tr>
           <tr>
             <td class="num">4</td>
             <td class="name">Rakha</td>
-            <td>Admin</td>
+            <td>Barber</td>
             <td>rakha@email.com</td>
           </tr>
           <tr>
             <td class="num">5</td>
             <td class="name">Akbar</td>
-            <td>Admin</td>
+            <td>Barber</td>
             <td>akbar@email.com</td>
           </tr>
         </tbody>
@@ -473,8 +573,26 @@
       }
     });
 
-    card.addEventListener('click', () => {
-      cb.checked = !cb.checked;
+    card.addEventListener('click', (e) => {
+      // <label> membungkus checkbox; cegah klik ganda dari browser
+      e.preventDefault();
+
+      const willCheck = !cb.checked;
+
+      // Kategori single-select: batalkan service lain di kategori yang sama
+      if (willCheck && card.dataset.single === '1') {
+        cards.forEach(other => {
+          if (other !== card && other.dataset.category === card.dataset.category) {
+            const otherCb = other.querySelector('.svc-check');
+            if (otherCb.checked) {
+              otherCb.checked = false;
+              applyStyle(other, false);
+            }
+          }
+        });
+      }
+
+      cb.checked = willCheck;
       applyStyle(card, cb.checked);
       updateSummary();
     });
@@ -497,6 +615,55 @@
   }
 
   updateSummary();
+
+  // ── Payment Method Cards ──
+  const payCards = document.querySelectorAll('.pay-card');
+
+  function applyPayStyle(card, selected) {
+    const tick  = card.querySelector('.pay-tick');
+    const lbl   = card.querySelector('.pay-label');
+    const hint  = card.querySelector('.pay-hint');
+    const badge = card.querySelector('.pay-badge');
+    const radio = card.querySelector('input[type=radio]');
+    if (selected) {
+      card.style.background  = '#0a0a0a';
+      card.style.borderColor = '#0a0a0a';
+      card.style.boxShadow   = '0 4px 16px rgba(0,0,0,.18)';
+      card.style.transform   = 'translateY(-2px)';
+      tick.style.background  = '#b8a060'; tick.style.borderColor = '#b8a060'; tick.style.color = '#fff';
+      lbl.style.color  = '#fff';
+      hint.style.color = 'rgba(255,255,255,.5)';
+      badge.style.background = '#b8a060'; badge.style.color = '#fff';
+      radio.checked = true;
+    } else {
+      card.style.background  = '#fff';
+      card.style.borderColor = '#d2d2d7';
+      card.style.boxShadow   = '';
+      card.style.transform   = '';
+      tick.style.background  = 'transparent'; tick.style.borderColor = '#d2d2d7'; tick.style.color = 'transparent';
+      lbl.style.color  = '#0a0a0a';
+      hint.style.color = '#6e6e73';
+      badge.style.background = '#f5f5f7'; badge.style.color = '#aeaeb2';
+      radio.checked = false;
+    }
+  }
+
+  function updatePayInfo(value) {
+    document.getElementById('pay-info-online').style.display = value === 'online' ? 'flex' : 'none';
+    document.getElementById('pay-info-cash').style.display   = value === 'cash'   ? 'flex' : 'none';
+  }
+
+  payCards.forEach(card => {
+    card.addEventListener('mouseenter', () => { if (!card.querySelector('input').checked) card.style.borderColor = '#0a0a0a'; });
+    card.addEventListener('mouseleave', () => { if (!card.querySelector('input').checked) card.style.borderColor = '#d2d2d7'; });
+    card.addEventListener('click', (e) => {
+      e.preventDefault();
+      payCards.forEach(c => applyPayStyle(c, false));
+      applyPayStyle(card, true);
+      updatePayInfo(card.dataset.value);
+    });
+    applyPayStyle(card, card.querySelector('input').checked);
+  });
 </script>
 @endpush
 
