@@ -36,7 +36,7 @@ class BarberController extends Controller
 
         Barber::create($data);
 
-        return redirect()->route('admin.barbers.index')->with('success', 'Barber berhasil ditambahkan.');
+        return redirect()->route('admin.barbers.index')->with('success', 'Barber added successfully.');
     }
 
     public function edit(Barber $barber)
@@ -55,12 +55,12 @@ class BarberController extends Controller
 
         $barber->update($data);
 
-        return redirect()->route('admin.barbers.index')->with('success', 'Barber berhasil diperbarui.');
+        return redirect()->route('admin.barbers.index')->with('success', 'Barber updated successfully.');
     }
 
     public function destroy(Barber $barber)
     {
         $barber->delete();
-        return back()->with('success', 'Barber berhasil dihapus.');
+        return back()->with('success', 'Barber deleted successfully.');
     }
 }

@@ -32,12 +32,12 @@ class ScheduleController extends Controller
             $data
         );
 
-        return back()->with('success', 'Jadwal berhasil disimpan.');
+        return back()->with('success', 'Schedule saved successfully.');
     }
 
     public function destroy(BarberSchedule $schedule)
     {
         $schedule->delete();
-        return back()->with('success', 'Jadwal berhasil dihapus.');
+        return back()->with('success', 'Schedule removed successfully.');
     }
 }

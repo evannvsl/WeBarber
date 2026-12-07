@@ -103,21 +103,21 @@
     <p class="eyebrow">Reservation</p>
     <h3>Reservation Form</h3>
 
-    {{-- ✓ Sukses --}}
+    {{-- ✓ Success --}}
     @if(session('success'))
     <div class="wb-alert success"><span>✓</span> {{ session('success') }}</div>
     @endif
 
-    {{-- ⚠ Error --}}
+    {{-- ⚠ Errors --}}
     @if($errors->any())
     <div style="margin-bottom:1.25rem;border-radius:.875rem;border:1px solid #fecaca;background:#fef2f2;overflow:hidden;">
       <div style="display:flex;align-items:center;gap:.6rem;padding:.75rem 1.1rem;background:#fee2e2;border-bottom:1px solid #fecaca;">
         <span style="color:#dc2626;font-size:1rem;">⚠</span>
         <p style="margin:0;font-size:.88rem;font-weight:700;color:#991b1b;">
-          @if($errors->has('start_time') && str_contains($errors->first('start_time'), 'jadwal'))
-            Slot Waktu Tidak Tersedia
+          @if($errors->has('start_time') && str_contains($errors->first('start_time'), 'schedule'))
+            Time Slot Unavailable
           @else
-            Booking Tidak Berhasil
+            Booking Failed
           @endif
         </p>
       </div>
@@ -126,8 +126,8 @@
         <p style="margin:0;font-size:.85rem;color:#b91c1c;display:flex;gap:.5rem;">
           <span>—</span>
           <span>
-            @if(str_contains($error, 'jadwal'))
-              <strong>Barber sudah ada jadwal di waktu tersebut.</strong> Pilih waktu atau barber lain.
+            @if(str_contains($error, 'schedule'))
+              <strong>The barber already has a booking at that time.</strong> Choose a different time or barber.
             @else
               {{ $error }}
             @endif
@@ -137,7 +137,7 @@
       </div>
       @if($errors->has('start_time'))
       <div style="padding:.5rem 1.1rem;background:#fef2f2;border-top:1px solid #fecaca;font-size:.8rem;color:#dc2626;">
-        💡 <strong>Tips:</strong> Coba pilih jam berbeda, atau barber lain yang tersedia.
+        💡 <strong>Tips:</strong> Try a different time slot, or choose another available barber.
       </div>
       @endif
     </div>
@@ -146,7 +146,7 @@
     @guest
     <div class="wb-alert info" style="margin-bottom:1.25rem;">
       <span>ℹ</span>
-      <span><a href="{{ route('login') }}">Login</a> terlebih dahulu untuk membuat reservasi.</span>
+      <span><a href="{{ route('login') }}">Login</a> to make a reservation.</span>
     </div>
     @endguest
 
@@ -190,7 +190,7 @@
             min="09:00" max="21:00" required
             style="{{ $errors->has('start_time') ? 'border-color:#f87171;background:#fef2f2;' : '' }}" />
           @if($errors->has('start_time'))
-          <p style="margin:.2rem 0 0;font-size:.78rem;color:#dc2626;font-weight:500;">⚠ Waktu ini sudah terisi. Pilih jam lain.</p>
+          <p style="margin:.2rem 0 0;font-size:.78rem;color:#dc2626;font-weight:500;">⚠ This time slot is taken. Choose another time.</p>
           @endif
         </div>
 
@@ -206,14 +206,14 @@
       {{-- ── Choose Service ── --}}
       <div style="margin-top:1.5rem;">
 
-        {{-- Header baris: label + live summary --}}
+        {{-- Header row: label + live summary --}}
         <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:1rem;padding-bottom:.75rem;border-bottom:1px solid #e8e8ed;">
           <div>
             <p style="margin:0 0 .15rem;font-size:.68rem;font-weight:700;letter-spacing:.25em;text-transform:uppercase;color:#b8a060;">Services</p>
             <span style="font-size:.88rem;font-weight:550;color:#0a0a0a; margin-top:-.25rem;">Choose Service</span>
             <span style="font-size:.8rem;font-weight:400;color:#aeaeb2;margin-left:.35rem;">(Haircut &amp; Beard: max 1 each)</span>
           </div>
-          {{-- Live summary: muncul saat ada yang dipilih --}}
+          {{-- Live summary: appears when services are selected --}}
           <div id="svc-summary" style="display:none;text-align:right;flex-shrink:0;">
             <p style="margin:0;font-size:.78rem;font-weight:700;color:#0a0a0a;" id="svc-total"></p>
             <p style="margin:.1rem 0 0;font-size:.72rem;font-weight:500;color:#6e6e73;" id="svc-dur"></p>
@@ -222,7 +222,7 @@
 
         @php
           /* Kelompokkan services berdasarkan kategori.
-             Prioritas: kolom 'category' jika ada, fallback ke deteksi nama. */
+             Priority: use 'category' column if set, fallback to name detection. */
           $grouped = $services->groupBy(function($s) {
             if (!empty($s->category)) return $s->category;
             $name = strtolower($s->name);
@@ -231,7 +231,7 @@
             return 'Haircut & Styling';
           });
 
-          /* 'single' => true : hanya boleh pilih 1 service di kategori itu */
+          /* 'single' => true : only one service allowed per category */
           $categoryMeta = [
             'Haircut & Styling'    => ['eyebrow' => 'Haircut',   'single' => true],
             'Beard & Shave'        => ['eyebrow' => 'Beard',     'single' => true],
@@ -251,7 +251,7 @@
             <p style="margin:.1rem 0 0;font-size:.9rem;font-weight:600;color:#0a0a0a;letter-spacing:-.3px;line-height:1.2; margin-top:.25rem;">
               {{ $category }}
               <span style="font-size:.72rem;font-weight:400;color:#aeaeb2;margin-left:.25rem;">
-                {{ $meta['single'] ? '(pilih 1)' : '(boleh lebih dari 1)' }}
+                {{ $meta['single'] ? '(choose 1)' : '(choose one or more)' }}
               </span>
             </p>
           </div>
@@ -275,7 +275,7 @@
             <input type="checkbox" name="service_ids[]" value="{{ $service->id }}"
               {{ $checked ? 'checked' : '' }}
               class="svc-check" style="position:absolute;opacity:0;pointer-events:none;" />
-            {{-- tick badge --}}
+            {{-- Tick badge --}}
             <span class="svc-tick" style="position:absolute;top:.65rem;right:.75rem;width:1.15rem;height:1.15rem;border-radius:50%;
                          border:1px solid {{ $checked ? '#b8a060' : '#d2d2d7' }};
                          background:{{ $checked ? '#b8a060' : 'transparent' }};
@@ -283,7 +283,7 @@
                          font-size:.6rem;font-weight:700;
                          color:{{ $checked ? '#fff' : 'transparent' }};
                          transition:all .2s;">✓</span>
-            {{-- nama & harga --}}
+            {{-- Name & price --}}
             <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.4rem;padding-right:1.6rem;">
               <span class="svc-name" style="font-size:.88rem;font-weight:700;line-height:1.3;transition:color .2s;
                            color:{{ $checked ? '#fff' : '#0a0a0a' }};">{{ $service->name }}</span>
@@ -298,7 +298,7 @@
               {{ Str::limit($service->description, 70) }}
             </p>
             @endif
-            {{-- durasi & hint --}}
+            {{-- Duration & hint --}}
             <div style="display:flex;align-items:center;justify-content:space-between;margin-top:.15rem;">
               <span class="svc-dur-label" style="font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;transition:color .2s;
                            color:{{ $checked ? 'rgba(255,255,255,.4)' : '#aeaeb2' }};">
@@ -306,7 +306,7 @@
               </span>
               <span class="svc-hint" style="font-size:.68rem;font-weight:700;letter-spacing:.04em;transition:color .2s;
                            color:{{ $checked ? '#b8a060' : 'transparent' }};">
-                {{ $checked ? 'DIPILIH ✓' : 'PILIH →' }}
+                {{ $checked ? 'SELECTED ✓' : 'SELECT →' }}
               </span>
             </div>
           </label>
@@ -316,7 +316,7 @@
         @endforeach
 
         @error('service_ids')
-        <p style="margin:.5rem 0 0;font-size:.78rem;color:#dc2626;font-weight:500;">⚠ Pilih minimal satu layanan.</p>
+        <p style="margin:.5rem 0 0;font-size:.78rem;color:#dc2626;font-weight:500;">⚠ Please select at least one service.</p>
         @enderror
 
       </div>
@@ -336,13 +336,13 @@
               'label' => 'Online Payment',
               'hint'  => 'Transfer Bank, QRIS, GoPay, ShopeePay, OVO, Kartu Kredit',
               'icon'  => '💳',
-              'badge' => 'Bayar Online via Midtrans',
+              'badge' => 'Pay Online via Midtrans',
             ],
             'cash' => [
               'label' => 'Cash',
-              'hint'  => 'Bayar tunai langsung di barbershop',
+              'hint'  => 'Pay cash directly at the barbershop',
               'icon'  => '💵',
-              'badge' => 'Bayar di Tempat',
+              'badge' => 'Pay at the Venue',
             ],
           ];
           $selectedPayment = old('payment_method', 'online');
@@ -362,25 +362,25 @@
             <input type="radio" name="payment_method" value="{{ $value }}"
               {{ $isChecked ? 'checked' : '' }}
               style="position:absolute;opacity:0;pointer-events:none;" />
-            {{-- tick --}}
+            {{-- Tick --}}
             <span class="pay-tick" style="position:absolute;top:.65rem;right:.75rem;width:1.15rem;height:1.15rem;border-radius:50%;
                          border:1px solid {{ $isChecked ? '#b8a060' : '#d2d2d7' }};
                          background:{{ $isChecked ? '#b8a060' : 'transparent' }};
                          display:flex;align-items:center;justify-content:center;
                          font-size:.6rem;font-weight:700;color:{{ $isChecked ? '#fff' : 'transparent' }};
                          transition:all .2s;">✓</span>
-            {{-- icon + label --}}
+            {{-- Icon + label --}}
             <div style="display:flex;align-items:center;gap:.5rem;padding-right:1.6rem;">
               <span style="font-size:1.2rem;line-height:1;">{{ $opt['icon'] }}</span>
               <span class="pay-label" style="font-size:.92rem;font-weight:700;line-height:1.3;color:{{ $isChecked ? '#fff' : '#0a0a0a' }};transition:color .2s;">
                 {{ $opt['label'] }}
               </span>
             </div>
-            {{-- hint --}}
+            {{-- Hint --}}
             <p class="pay-hint" style="margin:0;font-size:.74rem;line-height:1.5;color:{{ $isChecked ? 'rgba(255,255,255,.5)' : '#6e6e73' }};transition:color .2s;">
               {{ $opt['hint'] }}
             </p>
-            {{-- badge --}}
+            {{-- Badge --}}
             <span class="pay-badge" style="display:inline-block;font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
                          padding:.2rem .6rem;border-radius:999px;
                          background:{{ $isChecked ? '#b8a060' : '#f5f5f7' }};
@@ -393,23 +393,23 @@
         </div>
 
         @error('payment_method')
-        <p style="margin:.5rem 0 0;font-size:.78rem;color:#dc2626;font-weight:500;">⚠ Pilih metode pembayaran.</p>
+        <p style="margin:.5rem 0 0;font-size:.78rem;color:#dc2626;font-weight:500;">⚠ Please choose a payment method.</p>
         @enderror
 
-        {{-- Info box: muncul sesuai pilihan --}}
+        {{-- Info box: shown based on selected payment method --}}
         <div id="pay-info-online" style="display:{{ $selectedPayment === 'online' ? 'flex' : 'none' }};
              margin-top:.75rem;padding:.75rem 1rem;border-radius:.75rem;
              background:#fffbeb;border:1px solid #fde68a;
              align-items:flex-start;gap:.6rem;font-size:.82rem;color:#92400e;">
           <span style="font-size:1rem;line-height:1.3;flex-shrink:0;">ℹ</span>
-          <span>Setelah booking dikonfirmasi admin, kamu akan mendapat tombol <strong>Bayar Sekarang</strong> di halaman History. Pembayaran dilakukan via Midtrans — tersedia Transfer Bank, QRIS, GoPay, ShopeePay, OVO, dan Kartu Kredit.</span>
+          <span>Once your booking is confirmed by admin, you will get a <strong>Pay Now</strong> button on the History page. Payment is processed via Midtrans — Bank Transfer, QRIS, GoPay, ShopeePay, OVO, and Credit Card available.</span>
         </div>
         <div id="pay-info-cash" style="display:{{ $selectedPayment === 'cash' ? 'flex' : 'none' }};
              margin-top:.75rem;padding:.75rem 1rem;border-radius:.75rem;
              background:#f0fdf4;border:1px solid #bbf7d0;
              align-items:flex-start;gap:.6rem;font-size:.82rem;color:#166534;">
           <span style="font-size:1rem;line-height:1.3;flex-shrink:0;">✓</span>
-          <span>Pembayaran dilakukan <strong>tunai langsung di barbershop</strong> saat kedatangan. Pastikan membawa uang sesuai total tagihan.</span>
+          <span>Payment is made <strong>cash directly at the barbershop</strong> upon arrival. Please bring the exact amount.</span>
         </div>
       </div>
 
@@ -538,7 +538,7 @@
       if (descEl) descEl.style.color = 'rgba(255,255,255,.5)';
       durLabel.style.color    = 'rgba(255,255,255,.4)';
       hintEl.style.color      = '#b8a060';
-      hintEl.textContent      = 'DIPILIH ✓';
+      hintEl.textContent      = 'SELECTED ✓';
     } else {
       card.style.background   = '#fff';
       card.style.borderColor  = '#d2d2d7';
@@ -553,7 +553,7 @@
       if (descEl) descEl.style.color = '#6e6e73';
       durLabel.style.color    = '#aeaeb2';
       hintEl.style.color      = 'transparent';
-      hintEl.textContent      = 'PILIH →';
+      hintEl.textContent      = 'SELECT →';
     }
   }
 

@@ -54,7 +54,7 @@
               <a href="{{ route('admin.services.edit', $service) }}"
                 class="text-[0.78rem] font-semibold text-[#111111] no-underline hover:opacity-60">Edit</a>
               <form method="POST" action="{{ route('admin.services.destroy', $service) }}"
-                onsubmit="return confirm('{{ $service->bookingDetails()->exists() ? 'Service ini sudah pernah digunakan. Lanjutkan? Service akan dinonaktifkan.' : 'Hapus service ini?' }}')">
+                onsubmit="return confirm('{{ $service->bookingDetails()->exists() ? 'This service has been used in past bookings. Continue? It will be deactivated.' : 'Delete this service?' }}')">
                 @csrf @method('DELETE')
                 <button type="submit"
                   class="text-[0.78rem] font-semibold bg-transparent border-0 cursor-pointer hover:opacity-60

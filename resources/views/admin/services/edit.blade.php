@@ -55,7 +55,7 @@
 
     @if($service->bookingDetails()->exists())
     <p class="text-[0.78rem] text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-      ⚠ Service ini sudah pernah digunakan dalam booking. Menghapusnya hanya akan menonaktifkan, bukan menghapus data.
+      ⚠ This service has been used in a booking. Deleting it will only deactivate it, not remove the historical data.
     </p>
     @endif
 

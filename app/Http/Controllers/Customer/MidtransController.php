@@ -24,32 +24,32 @@ class MidtransController extends Controller
     }
 
     /**
-     * Halaman pembayaran — langsung buka Snap popup setelah booking cashless.
+     * Payment page — opens the Snap popup immediately after a cashless booking.
      */
     public function showPay(Booking $booking)
     {
         abort_unless($booking->user_id === Auth::id(), 403);
-        // Hanya booking cashless yang bisa akses
+        // Only cashless bookings can access this page
         abort_unless($booking->status === 'confirmed', 403);
 
         $payment = $booking->payments()->where('payment_status', 'pending')->first();
-        // Kalau sudah lunas, redirect ke history
+        // If already paid, redirect to history
         if (! $payment) {
-            return redirect()->route('customer.history')->with('info', 'Booking ini sudah selesai dibayar.');
+            return redirect()->route('customer.history')->with('info', 'This booking has already been paid.');
         }
 
         return view('customer.pay', compact('booking', 'payment'));
     }
 
     /**
-     * Generate Snap token — dipanggil via AJAX dari halaman pay atau history.
+     * Generate Snap token — called via AJAX from the pay or history page.
      */
     public function getSnapToken(Booking $booking)
     {
         abort_unless($booking->user_id === Auth::id(), 403);
-        abort_unless(in_array($booking->status, ['confirmed']), 422, 'Booking belum dikonfirmasi.');
+        abort_unless(in_array($booking->status, ['confirmed']), 422, 'Booking has not been confirmed yet.');
 
-        // Reuse snap_token yang sudah ada jika masih valid
+        // Reuse existing snap_token if still valid
         $payment = Payment::where('booking_id', $booking->id)
             ->where('payment_status', 'pending')
             ->whereNotNull('snap_token')
@@ -90,10 +90,10 @@ class MidtransController extends Controller
             $snapToken = Snap::getSnapToken($params);
         } catch (\Exception $e) {
             Log::error('Midtrans Snap token error: ' . $e->getMessage());
-            return response()->json(['error' => 'Gagal menghubungi payment gateway. Coba lagi.'], 500);
+            return response()->json(['error' => 'Failed to reach payment gateway. Please try again.'], 500);
         }
 
-        // Update payment record yang sudah ada
+        // Update existing payment record
         Payment::updateOrCreate(
             ['booking_id' => $booking->id, 'payment_status' => 'pending'],
             [
@@ -112,9 +112,9 @@ class MidtransController extends Controller
     }
 
     /**
-     * Callback dari Snap onSuccess/onPending di browser.
+     * Client-side callback from Snap onSuccess/onPending.
      * Karena localhost tidak bisa menerima webhook, kita proses status di sini
-     * berdasarkan data yang dikirim Snap JS setelah pembayaran.
+     * based on data sent by the Snap JS after payment.
      */
     public function handleClientCallback(Request $request, Booking $booking)
     {
@@ -160,7 +160,7 @@ class MidtransController extends Controller
         }
 
         if ($transactionStatus === 'pending') {
-            // VA / transfer — masih menunggu transfer masuk, update method saja
+            // VA / transfer — still waiting for transfer, just update the method
             $payment->update(['payment_method' => $method]);
             return response()->json(['message' => 'pending']);
         }
@@ -174,7 +174,7 @@ class MidtransController extends Controller
     }
 
     /**
-     * Webhook dari Midtrans server (berjalan saat APP_URL sudah publik/production).
+     * Server-side webhook from Midtrans (runs when APP_URL is public/production).
      */
     public function handleWebhook(Request $request)
     {
@@ -195,7 +195,7 @@ class MidtransController extends Controller
             return response()->json(['message' => 'Order not found'], 404);
         }
 
-        // Mapping payment_type Midtrans → label asli
+        // Map Midtrans payment_type → internal label
         $methodMap = [
             'credit_card'   => 'credit_card',
             'bank_transfer' => 'bank_transfer',
@@ -232,6 +232,8 @@ class MidtransController extends Controller
             'payment_method' => $method,
             'paid_at'        => now(),
         ]);
-        $payment->booking->update(['status' => 'completed']);
+        // Keep booking at 'confirmed' — admin will manually set it to 'completed'
+        // after the actual haircut is done.
+        $payment->booking->update(['status' => 'confirmed']);
     }
 }

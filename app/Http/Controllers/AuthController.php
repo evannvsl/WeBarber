@@ -31,7 +31,7 @@ class AuthController extends Controller
             $user = User::where('email', $email)->first();
             if ($user && $user->role !== 'customer') {
                 throw ValidationException::withMessages([
-                    'email' => 'Akun admin/barber tidak bisa login dengan email @gmail.com.',
+                    'email' => 'Admin/barber accounts cannot log in with a @gmail.com email.',
                 ]);
             }
         } elseif (str_ends_with($email, '@webarber.com')) {
@@ -39,19 +39,19 @@ class AuthController extends Controller
             $user = User::where('email', $email)->first();
             if ($user && $user->role === 'customer') {
                 throw ValidationException::withMessages([
-                    'email' => 'Akun customer tidak bisa login dengan email @webarber.com. Gunakan email @gmail.com.',
+                    'email' => 'Customer accounts cannot log in with a @webarber.com email. Use a @gmail.com address.',
                 ]);
             }
         } else {
             // Domain lain tidak diizinkan
             throw ValidationException::withMessages([
-                'email' => 'Gunakan email @gmail.com untuk customer, atau @webarber.com untuk admin/barber.',
+                'email' => 'Use a @gmail.com address for customers, or @webarber.com for admin/barber accounts.',
             ]);
         }
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             throw ValidationException::withMessages([
-                'email' => 'Email atau password salah.',
+                'email' => 'Invalid email or password.',
             ]);
         }
 
@@ -66,7 +66,7 @@ class AuthController extends Controller
             $request->session()->regenerateToken();
 
             throw ValidationException::withMessages([
-                'email' => 'Email kamu belum diverifikasi. Cek inbox Gmail kamu dan klik link verifikasi yang dikirim saat registrasi.',
+                'email' => 'Your email is not verified. Check your Gmail inbox and click the verification link sent during registration.',
             ]);
         }
 
@@ -92,7 +92,7 @@ class AuthController extends Controller
                 'unique:users',
                 function ($attribute, $value, $fail) {
                     if (! str_ends_with(strtolower($value), '@gmail.com')) {
-                        $fail('Registrasi customer hanya diperbolehkan menggunakan email @gmail.com.');
+                        $fail('Customer registration requires a @gmail.com email address.');
                     }
                 },
             ],
