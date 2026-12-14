@@ -2,7 +2,17 @@
 
 **WebBarber** adalah aplikasi web sistem reservasi barbershop yang dibangun sebagai **Proyek Akhir Mata Kuliah Pemrograman Web dan Basis Data**. Aplikasi ini memungkinkan customer memesan jadwal ke barber secara online, lengkap dengan manajemen layanan, jadwal, dan pembayaran.
 
----
+
+## 👥 Anggota Kelompok
+
+| No | Nama | NIM | Kelas |
+|----|------|-----|-------|
+| 1  | Evan Galang Wiryanto | 3337250146 | C |
+| 2  | Robbi Muntaha Amali | 3337250048 | C |
+| 3  | Fairuz Rasidin | 3337250152 | C |
+| 4  | Rakha Ahmad Syahidan | 3337250138| A |
+| 5  | Akbar Aridani Setiawan | 3337250148 | C |
+
 
 ## 🎥 Presentasi Kelompok
 
@@ -136,7 +146,7 @@ npm run dev
 php artisan serve
 ```
 
-Aplikasi dapat diakses di **localhost**
+Aplikasi dapat diakses di **http://webarber.biz.id**
 
 
 ---
@@ -190,8 +200,6 @@ webarber/
 └── routes/
     └── web.php             # Definisi semua route
 ```
-
----
 
 ## Lisensi
 
