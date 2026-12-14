@@ -9,7 +9,8 @@
 > **[Tonton di YouTube ]**
 <br>Video Presentasi dapat diakses di **https://youtu.be/wFD34y1-Eic**
 
-
+> **[Lihat Website ]**
+<br>**https://webarber.biz.id**
 ---
 
 ## Fitur Utama
@@ -135,7 +136,7 @@ npm run dev
 php artisan serve
 ```
 
-Aplikasi dapat diakses di **http://webarber.biz.id**
+Aplikasi dapat diakses di **localhost**
 
 
 ---
