@@ -4,28 +4,37 @@
 
 ---
 
+## 🎥 Presentasi Kelompok
+
+> **[Tonton di YouTube ]**
+<br>Video Presentasi dapat diakses di **https://youtu.be/wFD34y1-Eic**
+
+
+---
+
 ## Fitur Utama
 
 ### Customer
-- Registrasi dan login akun
+- Registrasi dan login akun dengan verifikasi email
 - Melihat daftar barber aktif dan layanan yang tersedia
 - Membuat booking dengan memilih barber, layanan, tanggal, dan jam
+- Pembayaran online via **Midtrans** (kartu kredit, transfer bank, QRIS, e-wallet)
 - Riwayat booking beserta status pembayaran
-- Edit profil dan ganti password
+- Batalkan booking yang belum diproses
+- Edit profil, foto profil, dan ganti password
 
 ### Barber
 - Dashboard dengan ringkasan booking hari ini
-- Melihat jadwal dan riwayat pelayanan
+- Melihat jadwal kerja dan riwayat pelayanan
 
 ### Admin
 - Dashboard statistik (total customer, barber, booking, pendapatan)
 - Manajemen user (CRUD)
-- Manajemen barber dan jadwal kerja
-- Manajemen layanan/servis
+- Manajemen barber beserta jadwal kerja
+- Manajemen layanan/servis dengan kategori
 - Manajemen booking dan perubahan status
-- Pencatatan pembayaran (cash, transfer, QRIS)
+- Pencatatan pembayaran manual (cash, transfer, QRIS)
 - Laporan pendapatan harian & bulanan
-- Statistik layanan dan barber terpopuler
 
 ---
 
@@ -33,11 +42,12 @@
 
 | Komponen | Teknologi |
 |---|---|
-| Backend Framework | Laravel 11 (PHP) |
+| Backend Framework | Laravel 13 (PHP ^8.3) |
 | Database | MySQL |
 | Frontend | Blade Template + Tailwind CSS |
 | Build Tool | Vite |
-| Authentication | Laravel built-in Auth |
+| Authentication | Laravel built-in Auth + Email Verification |
+| Payment Gateway | Midtrans (Snap) |
 | Package Manager | Composer + npm |
 
 ---
@@ -50,14 +60,14 @@ Sistem menggunakan **single-table inheritance** pada tabel `users` dengan kolom 
 |---|---|
 | `admin` | Kelola semua data, lihat laporan, catat pembayaran |
 | `barber` | Lihat jadwal dan booking yang ditugaskan |
-| `customer` | Buat booking, lihat riwayat, kelola profil |
+| `customer` | Buat booking, bayar via Midtrans, lihat riwayat, kelola profil |
 
 ---
 
 ## Instalasi & Menjalankan Proyek
 
 ### Prasyarat
-- PHP >= 8.2
+- PHP >= 8.3
 - Composer
 - MySQL
 - Node.js & npm
@@ -86,6 +96,24 @@ cp .env.example .env
 php artisan key:generate
 ```
 
+Sesuaikan konfigurasi di `.env`:
+```env
+DB_DATABASE=barberhub
+DB_USERNAME=root
+DB_PASSWORD=
+
+# Konfigurasi Midtrans
+MIDTRANS_SERVER_KEY=your-server-key
+MIDTRANS_CLIENT_KEY=your-client-key
+MIDTRANS_IS_PRODUCTION=false
+
+# Konfigurasi Email (untuk verifikasi akun)
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.mailtrap.io
+MAIL_PORT=2525
+MAIL_USERNAME=your-username
+MAIL_PASSWORD=your-password
+```
 
 **5. Jalankan migrasi database**
 ```bash
@@ -107,7 +135,8 @@ npm run dev
 php artisan serve
 ```
 
-Aplikasi dapat diakses di **http://localhost:8000**
+Aplikasi dapat diakses di **http://webarber.biz.id**
+
 
 ---
 
@@ -127,11 +156,11 @@ users ──── barbers ──── barber_schedules
 |---|---|
 | `users` | Semua pengguna (admin, barber, customer) |
 | `barbers` | Profil dan status barber |
-| `services` | Katalog layanan beserta harga dan durasi |
+| `services` | Katalog layanan beserta harga, durasi, dan kategori |
 | `barber_schedules` | Jadwal kerja barber per hari |
 | `bookings` | Data reservasi customer |
 | `booking_details` | Detail layanan per booking (snapshot harga) |
-| `payments` | Pencatatan pembayaran |
+| `payments` | Pencatatan pembayaran (manual & Midtrans) |
 
 Dokumentasi lengkap database tersedia di [`DATABASE.md`](DATABASE.md).
 
@@ -154,6 +183,7 @@ webarber/
 │       ├── admin/          # Halaman admin
 │       ├── barber/         # Halaman barber
 │       ├── customer/       # Halaman customer
+│       ├── email/          # Template email verifikasi
 │       ├── auth/           # Halaman login & register
 │       └── layouts/        # Layout utama
 └── routes/
