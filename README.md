@@ -146,7 +146,7 @@ npm run dev
 php artisan serve
 ```
 
-Aplikasi dapat diakses di **http://webarber.biz.id**
+Aplikasi dapat diakses di localhost
 
 
 ---
